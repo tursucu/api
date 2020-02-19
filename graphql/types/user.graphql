@@ -1,0 +1,35 @@
+
+type Query {
+  user(id: ID!): User!
+  users: [User!]!
+
+  activeUser: User
+  isAuthenticated: User
+  hasRole: User
+}
+
+type User {
+  name: String!
+  email: String!
+  surname: String!
+  username: String!
+  role: String!
+}
+
+type Mutation {
+  createUser(data: CreateUserInput!): Token!
+  signIn(data: SignInInput!): Token!
+}
+
+input CreateUserInput {
+  name: String!
+  email: String!
+  surname: String!
+  username: String!
+  password: String!
+}
+
+input SignInInput {
+  email: String!
+  password: String!
+}

@@ -1,0 +1,25 @@
+type Mutation {
+  leagueV1(data: LeagueData!): Status
+  summonerV1(data: Region!): Status
+  matchListV1(data: ListData!): Status
+  matchV1(data: Region!): Status
+  rankV1(data: Region!):Status
+  brain(data:Brain!):Status
+}
+input LeagueData {
+  region: String!
+  tier: String!
+  division: String!
+  queue: String!
+}
+input Region {
+  region: String!
+}
+input ListData {
+  region: String!
+  season: Int!
+  que: Int!
+}
+input Brain {
+  brainjs: String!
+}
