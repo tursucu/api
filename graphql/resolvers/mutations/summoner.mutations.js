@@ -221,7 +221,7 @@ module.exports = {
   matchV1: async (
     parent,
     { data: { region, key } },
-    { MatchReference, MatchData, MatchTime, Brain,Match }
+    { MatchReference, MatchData, MatchTime, Brain,Match,ParticipantStats}
   ) => {
 
     const matchUrl = `https://tr1.api.riotgames.com/lol/match/v4/matches/961192973?api_key=${process.env.RIOT_API_KEY}`;
@@ -317,8 +317,7 @@ module.exports = {
               
             });
 
-            console.log(dateFormat(277247, "MM.ss"));
-            console.log(res,blueSummoner,redSummoner);
+            
             let blueTeam ={
               region: region,
               gameId: matchJsonParse.gameId,
@@ -369,8 +368,8 @@ module.exports = {
               elite:0,
               killstat:[]
             }
-            const dura = Number(dateFormat(matchJsonParse.gameDuration, "MM.ss"))
-
+            const dura = matchJsonParse.gameDuration/60
+            console.log(matchJsonParse.gameDuration,dura)
 
             for (let participantIdentities of matchJsonParse.participantIdentities) {
               summonerStats[participantIdentities.participantId].participantId = participantIdentities.participantId
@@ -7775,7 +7774,7 @@ module.exports = {
                  const spell2Id = spellArray.find( ({ key }) => key === participants.spell2Id )
                  const championFind = championArray.find( ({ key }) => key == participants.championId )
                  const creepScore = participants.stats.totalMinionsKilled + participants.stats.neutralMinionsKilled
-                 const csPer= creepScore/ dura
+                 const csPer= creepScore / Number(dura)
 
                  spells.push(spell1Id.id,spell2Id.id)
                  itemWrite.push(participants.stats.item0,participants.stats.item1,participants.stats.item2,participants.stats.item3,participants.stats.item4,participants.stats.item5,participants.stats.item6)
@@ -7810,7 +7809,7 @@ module.exports = {
 
                 summonerStats[participants.participantId].kills = participants.stats.kills
                 summonerStats[participants.participantId].creepScore = creepScore
-                summonerStats[participants.participantId].csPer = csPer
+                summonerStats[participants.participantId].csPer = Number(csPer.toFixed(7))
                 summonerStats[participants.participantId].deaths = participants.stats.deaths
                 summonerStats[participants.participantId].assists = participants.stats.assists
                 summonerStats[participants.participantId].spells = spells
@@ -8062,7 +8061,7 @@ module.exports = {
           
           const topFarmRed=redTopData.minionsKilled+redTopData.jungleMinionsKilled
           const topFarmBlue=blueTopData.minionsKilled+blueTopData.jungleMinionsKilled
-          console.log(topFarmRed,topFarmBlue)
+
           summonerStats[`${blue}`].csDiff10=(topFarmBlue - topFarmRed)
           summonerStats[`${red}`].csDiff10=(topFarmRed - topFarmBlue)
         }
@@ -8159,6 +8158,20 @@ module.exports = {
           
           //console.log(match,blueTeam,redTeam,itemsOrder,mvp)
           console.log(summonerStats)
+          const saveFonk = (k) => {
+            new ParticipantStats(summonerStats[k]).save();
+          }
+
+          await saveFonk('1')
+          await saveFonk('2')
+          await saveFonk('3')
+          await saveFonk('4')
+          await saveFonk('5')
+          await saveFonk('6')
+          await saveFonk('7')
+          await saveFonk('8')
+          await saveFonk('9')
+          await saveFonk('10')
           
     //new Match(match).save();
     // const dataFrame = dataForge
